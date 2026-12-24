@@ -456,22 +456,29 @@ export async function addReceptionistAsync(record: {
         const col = db.collection('receptionists');
         const deletedCol = db.collection('deleted_receptionists');
 
-        // Unmark from deleted
+        const recId = record.id || `rec-${cleanPhone.slice(-6)}`;
+        const resolvedEmail =
+          record.email?.trim() ||
+          `${record.name.toLowerCase().replace(/\s+/g, '')}.reception@msi-institutes.edu.in`;
+
+        // Unmark from deleted (match id, phone, and email so re-added receptionists always appear)
         await deletedCol.deleteMany({
           $or: [
+            { id: recId.toLowerCase().trim() },
+            { identifier: recId.toLowerCase().trim() },
             ...(record.id ? [{ id: record.id.toLowerCase().trim() }, { identifier: record.id.toLowerCase().trim() }] : []),
             { id: cleanPhone },
             { identifier: cleanPhone },
-            ...(record.email ? [{ id: record.email.toLowerCase().trim() }, { identifier: record.email.toLowerCase().trim() }] : []),
+            { id: resolvedEmail.toLowerCase().trim() },
+            { identifier: resolvedEmail.toLowerCase().trim() },
           ],
         });
 
-        const recId = record.id || `rec-${cleanPhone.slice(-6)}`;
         const recData: ReceptionistRecord = {
           id: recId,
           name: record.name.trim(),
           phone: cleanPhone,
-          email: record.email?.trim() || `${record.name.toLowerCase().replace(/\s+/g, '')}.reception@msi-institutes.edu.in`,
+          email: resolvedEmail,
           password: record.password?.trim() || 'Harshit@reception',
           status: 'active',
           createdAt: new Date().toISOString(),

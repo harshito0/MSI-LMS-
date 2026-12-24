@@ -817,7 +817,7 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
           }
         }
 
-        // Merge Mongo and Disk teachers so approved faculty are never lost
+        // Merge Mongo and Disk teachers deduplicated by normalized email (or id if no email)
         const teacherMap = new Map<string, TeacherApprovalRecord>();
         for (const t of diskTeachers) {
           const tId = (t.id || '').toLowerCase().trim();
@@ -830,8 +830,8 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
           ) {
             continue; // Skip deleted
           }
-          if (t.id) teacherMap.set(t.id.toLowerCase(), t);
-          else if (t.email) teacherMap.set(t.email.toLowerCase(), t);
+          const dedupeKey = tEmail || tId;
+          if (dedupeKey) teacherMap.set(dedupeKey, t);
         }
         for (const t of rawTeachers) {
           const { _id, ...rest } = t;
@@ -846,10 +846,10 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
           ) {
             continue; // Skip deleted
           }
-          if (clean.id) teacherMap.set(clean.id.toLowerCase(), clean);
-          else if (clean.email) teacherMap.set(clean.email.toLowerCase(), clean);
+          const dedupeKey = tEmail || tId;
+          if (dedupeKey) teacherMap.set(dedupeKey, clean);
         }
-        const teachers = Array.from(new Set(teacherMap.values()));
+        const teachers = Array.from(teacherMap.values());
 
         return { teachers, deletedTeachers: deletedDocs };
       };
@@ -938,9 +938,9 @@ export async function addTeacherAsync(record: Partial<TeacherApprovalRecord> & {
           { upsert: true }
         );
 
-        // Also update local disk
+        // Also update local disk with matching teacherId
         try {
-          addOrUpdateTeacherOnDisk(record);
+          addOrUpdateTeacherOnDisk({ ...record, id: teacherId });
         } catch (_) {}
 
         return { success: true, teacher: teacherData };

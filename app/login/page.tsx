@@ -6,6 +6,8 @@ import ThemeToggle from '@/components/glass/ThemeToggle';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { getFirebaseAuth } from '@/lib/firebaseClient';
 import {
   Smartphone,
   Lock,
@@ -189,9 +191,31 @@ export default function UnifiedLoginPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         handleAuthSuccess(data);
-      } else {
-        setErrorMessage(data.message || 'Invalid credentials. Please verify and try again.');
+        return;
       }
+
+      // If identifier is an email, try Firebase Super Admin login
+      if (identifier.includes('@')) {
+        try {
+          const auth = getFirebaseAuth();
+          const cred = await signInWithEmailAndPassword(auth, identifier.trim(), password.trim());
+          const idToken = await cred.user.getIdToken();
+          const fbRes = await fetch('/api/auth/firebase-superadmin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken }),
+          });
+          const fbData = await fbRes.json();
+          if (fbRes.ok && fbData.success) {
+            handleAuthSuccess(fbData);
+            return;
+          }
+        } catch {
+          // Fall through to generic invalid credentials message
+        }
+      }
+
+      setErrorMessage(data.message || 'Invalid credentials. Please verify and try again.');
     } catch (err: any) {
       setErrorMessage('Network connection error. Please try again.');
     } finally {
@@ -443,11 +467,6 @@ export default function UnifiedLoginPage() {
       {/* Header Bar */}
       <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 glass-nav">
         <Link href="/" className="flex items-center space-x-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#89190E] to-[#10233F] p-0.5 shadow-md group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-              <span className="font-serif font-black text-sm text-[#89190E]">MSI</span>
-            </div>
-          </div>
           <div>
             <span className="font-serif font-bold text-base text-slate-900 dark:text-white tracking-tight block">
               MSI Group of Institutes
