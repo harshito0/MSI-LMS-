@@ -467,11 +467,6 @@ export default function UnifiedLoginPage() {
       {/* Header Bar */}
       <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 glass-nav">
         <Link href="/" className="flex items-center space-x-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#89190E] to-[#10233F] p-0.5 shadow-md group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-              <span className="font-serif font-black text-sm text-[#89190E]">MSI</span>
-            </div>
-          </div>
           <div>
             <span className="font-serif font-bold text-base text-slate-900 dark:text-white tracking-tight block">
               MSI Group of Institutes

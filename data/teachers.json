@@ -51,5 +51,34 @@
     "password": "Faculty@MSI2026",
     "temporaryPassword": "Faculty@MSI2026",
     "mustChangePassword": false
+  },
+  {
+    "id": "fac-law-ekta",
+    "name": "Dr. Ekta Gahlawat",
+    "email": "drektagahlawat@msi.edu.in",
+    "phone": "9792303434",
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "department": "School of Law & Legal Studies",
+    "designation": "Faculty – Legal Studies, MSI Group of Institutes",
+    "qualifications": "Ph.D. in Law, LL.M. (Constitutional Jurisprudence & Torts)",
+    "experienceYears": 14,
+    "stream": "Law",
+    "bio": "Faculty for Legal Reasoning (MSI/LEGSTUDIES-/01). Specializes in passage-based analytical reasoning, principle-fact deduction, Constitutional Law, Torts, Contracts, and Criminal Jurisprudence for CLAT UG.",
+    "specialization": "Legal Reasoning, Constitutional Law, Law of Torts, Law of Contracts",
+    "sampleLectureTitle": "Principle-Fact Deduction & Ratio Decidendi Extraction",
+    "sampleLectureDuration": "45 mins",
+    "status": "approved",
+    "applicationDate": "10 Jan 2025",
+    "approvedAt": "12 Jan 2025",
+    "approvedBy": "Governing Academic Directorate",
+    "assignedCourseIds": [
+      "crs-msi-legstudies",
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.9,
+    "studentsCount": 1680,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
   }
 ]
